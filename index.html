@@ -107,7 +107,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 </div>
 </div>
 
-<!-- إرسال استفسار للمعلمة أو الإدارة (4 رسائل أسبوعياً من الأحد 10:30ص إلى الخميس 2:00ظ) -->
+<!-- إرسال استفسار للمعلمة أو الإدارة (متاح في أي وقت) -->
 <div class="bg-white p-4 rounded-2xl shadow-sm border border-blue-100 space-y-3 text-xs">
 <div class="flex justify-between items-center border-b pb-2">
 <h4 class="font-bold text-blue-700 text-sm">💬 إرسال استفسار لمعلمة المادة أو الإدارة</h4>
@@ -323,45 +323,21 @@ return list;
 
 function getLocalWeekCycleId(now = new Date()){
 const day = now.getDay();
-const minutesOfDay = now.getHours() * 60 + now.getMinutes();
-const openMinutes = 10 * 60 + 30;
-
 const sundayMidnight = new Date(now);
 sundayMidnight.setHours(0, 0, 0, 0);
 sundayMidnight.setDate(sundayMidnight.getDate() - day);
 
-const cycleStart = new Date(sundayMidnight.getTime() + openMinutes * 60 * 1000);
-
-if(day === 0 && minutesOfDay < openMinutes){
-cycleStart.setDate(cycleStart.getDate() - 7);
+const y = sundayMidnight.getFullYear();
+const m = String(sundayMidnight.getMonth() + 1).padStart(2, '0');
+const d = String(sundayMidnight.getDate()).padStart(2, '0');
+return `${y}-${m}-${d}_open24_7`;
 }
 
-const y = cycleStart.getFullYear();
-const m = String(cycleStart.getMonth() + 1).padStart(2, '0');
-const d = String(cycleStart.getDate()).padStart(2, '0');
-return `${y}-${m}-${d}_1030`;
-}
-
-function getInquiryWindowStatus(now = new Date()){
-const day = now.getDay();
-const minutesOfDay = now.getHours() * 60 + now.getMinutes();
-
-const startMinutes = 10 * 60 + 30;
-const endMinutes = 14 * 60;
-
-const isAllowedDay = day >= 0 && day <= 4;
-const isWithinTime = minutesOfDay >= startMinutes && minutesOfDay <= endMinutes;
-
-if(isAllowedDay && isWithinTime){
+// إبقاء وقت إرسال الرسائل مفتوحاً في أي وقت (بدون تقييد أيام أو ساعات)
+function getInquiryWindowStatus(){
 return {
 allowed: true,
-message: '🟢 باب الاستفسارات مفتوح الآن (من الأحد 10:30 صباحاً حتى الخميس 2:00 ظهراً - توقيت الهاتف).'
-};
-}
-
-return {
-allowed: false,
-message: '🔴 إرسال الاستفسارات متاح فقط من الأحد (10:30 صباحاً) حتى الخميس (2:00 ظهراً) حسب توقيت الهاتف.'
+message: '🟢 باب الاستفسارات مفتوح في أي وقت (24/7) لإرسال رسائلكم للمعلمة أو الإدارة.'
 };
 }
 
@@ -380,7 +356,7 @@ if(!badge || !notice || !btn) return;
 
 const { count } = getDeviceWeeklyUsage();
 const remaining = Math.max(0, WEEKLY_MAX_INQUIRIES - count);
-const windowStatus = getInquiryWindowStatus(new Date());
+const windowStatus = getInquiryWindowStatus();
 
 badge.textContent = `المتبقي: ${remaining} / ${WEEKLY_MAX_INQUIRIES} رسائل`;
 badge.className = remaining > 0
@@ -388,14 +364,9 @@ badge.className = remaining > 0
 : 'bg-red-50 text-red-800 border border-red-200 px-2.5 py-0.5 rounded-full text-[11px] font-bold';
 
 notice.textContent = windowStatus.message;
-notice.className = windowStatus.allowed
-? 'bg-emerald-50 text-emerald-800 border-emerald-200 p-2.5 rounded-xl text-[11px] font-semibold border'
-: 'bg-amber-50 text-amber-900 border-amber-300 p-2.5 rounded-xl text-[11px] font-semibold border';
+notice.className = 'bg-emerald-50 text-emerald-800 border-emerald-200 p-2.5 rounded-xl text-[11px] font-semibold border';
 
-if(!windowStatus.allowed){
-btn.disabled = true;
-btn.textContent = 'خارج أوقات الاستفسار المحددة 🔒';
-}else if(remaining <= 0){
+if(remaining <= 0){
 btn.disabled = true;
 btn.textContent = 'تم استنفاد حد الـ 4 رسائل الأسبوعية 🛑';
 }else if(!parentBusy){
@@ -455,8 +426,6 @@ renderGradesIcons();
 updateInquiryQuotaUI();
 updateInstallBannerUI();
 recordPortalVisit();
-
-setInterval(updateInquiryQuotaUI, 60000);
 
 db.ref('.info/connected').on('value', snap => {
 const badge = document.getElementById('cloudSyncBadge');
@@ -710,13 +679,6 @@ renderGradesIcons();
 
 async function sendParentInquiry(){
 if(parentBusy) return;
-
-const windowStatus = getInquiryWindowStatus(new Date());
-if(!windowStatus.allowed){
-alert('⚠️ ' + windowStatus.message);
-updateInquiryQuotaUI();
-return;
-}
 
 const usage = getDeviceWeeklyUsage();
 if(usage.count >= WEEKLY_MAX_INQUIRIES){
