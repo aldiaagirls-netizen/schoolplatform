@@ -55,9 +55,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 </p>
 <h1 class="text-lg font-bold">🌸 أهلاً بكم في بوابة مدرسة الضياء للبنات</h1>
 <p class="text-xs text-pink-100">نتمنى لطالباتنا العزيزات يوماً دراسياً مليئاً بالتفوق والنجاح والتميز</p>
-<p id="parentCounselorBadge" class="text-[11px] bg-white/20 text-white font-semibold inline-block px-3 py-0.5 rounded-full">
-🧭 المرشد التربوي: الأستاذ أحمد علي
-</p>
+<p id="parentCounselorBadge" class="hidden text-[11px] bg-white/20 text-white font-semibold inline-block px-3 py-0.5 rounded-full"></p>
 <br>
 <p id="cloudSyncBadge" class="text-[11px] bg-white/20 inline-block px-3 py-0.5 rounded-full mt-1">جارٍ الاتصال بالسحابة...</p>
 </div>
@@ -96,9 +94,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <div id="sectionBroadcastsBox" class="hidden bg-white p-4 rounded-2xl shadow-sm border border-indigo-100 space-y-2">
 <div class="flex flex-wrap justify-between items-center gap-1 border-b pb-1.5">
 <h3 class="font-bold text-indigo-800 text-xs">📢 تعاميم وتوجيهات الإدارة</h3>
-<span id="sectionCounselorName" class="text-[11px] text-teal-800 bg-teal-50 border border-teal-200 px-2 py-0.5 rounded-full font-semibold">
-🧭 المرشد التربوي: الأستاذ أحمد علي
-</span>
+<span id="sectionCounselorName" class="hidden text-[11px] text-teal-800 bg-teal-50 border border-teal-200 px-2 py-0.5 rounded-full font-semibold"></span>
 </div>
 <div id="sectionBroadcastsList" class="space-y-2 text-xs"></div>
 </div>
@@ -193,7 +189,6 @@ const ROOT = 'school_data';
 
 const WEEKLY_MAX_INQUIRIES = 4;
 const DEFAULT_PARENT_ICON = 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png';
-const DEFAULT_COUNSELOR_NAME = 'الأستاذ أحمد علي';
 
 const gradesList = [
 { name: 'الأول الابتدائي', icon: '1️⃣', color: 'from-pink-50 to-pink-100 border-pink-300 text-pink-900' },
@@ -229,15 +224,31 @@ if(sup) return sup;
 const cns = globalSchoolData && typeof globalSchoolData.counselorName === 'string'
 ? globalSchoolData.counselorName.trim()
 : '';
-return cns || DEFAULT_COUNSELOR_NAME;
+return cns;
 }
 
 function applyCounselorNameUI(){
 const name = getCounselorName();
 const headerBadge = document.getElementById('parentCounselorBadge');
 const sectionBadge = document.getElementById('sectionCounselorName');
-if(headerBadge) headerBadge.textContent = `🧭 المرشد التربوي: ${name}`;
-if(sectionBadge) sectionBadge.textContent = `🧭 المرشد التربوي: ${name}`;
+if(headerBadge){
+if(name){
+headerBadge.textContent = `🧭 المرشد التربوي: ${name}`;
+headerBadge.classList.remove('hidden');
+}else{
+headerBadge.textContent = '';
+headerBadge.classList.add('hidden');
+}
+}
+if(sectionBadge){
+if(name){
+sectionBadge.textContent = `🧭 المرشد التربوي: ${name}`;
+sectionBadge.classList.remove('hidden');
+}else{
+sectionBadge.textContent = '';
+sectionBadge.classList.add('hidden');
+}
+}
 }
 
 function applyParentPortalIcon(){
@@ -578,7 +589,9 @@ if(modal) modal.classList.add('hidden');
 
 function getBroadcastBadgeText(source){
 const counselorName = getCounselorName();
-if(source === 'counselor') return `🧭 توجيه المرشد التربوي (${counselorName})`;
+if(source === 'counselor'){
+return counselorName ? `🧭 توجيه المرشد التربوي (${counselorName})` : '🧭 توجيه المرشد التربوي';
+}
 if(source === 'teacher') return '📣 توجيه المعلم';
 return '📢 تعميم إداري';
 }
