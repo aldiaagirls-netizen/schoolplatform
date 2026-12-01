@@ -51,7 +51,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <div class="bg-gradient-to-r from-pink-600 to-purple-600 text-white p-4 rounded-xl flex flex-wrap gap-3 justify-between items-center">
 <div>
 <p class="font-bold">☁️ الربط السحابي المباشر ببوابة أولياء الأمور</p>
-<p class="text-xs mt-1">قاعدة بيانات مدرسة الضياء</p>
+<p class="text-xs mt-1">قاعدة بيانات مدرسة الضياء • استقبال رسائل أولياء الأمور مفتوح 24/7</p>
 <p id="connectionStatus" class="text-xs mt-2">جارٍ الاتصال...</p>
 </div>
 <div class="flex gap-3 items-center">
@@ -153,6 +153,17 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
 <hr>
 
+<!-- حالة إرسال رسائل أولياء الأمور -->
+<div class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-3 flex flex-wrap justify-between items-center gap-2">
+<div>
+<p class="font-bold text-emerald-900 text-xs">✉️ استقبال رسائل واستفسارات أولياء الأمور: مفتوح دائماً (24/7)</p>
+<p class="text-[11px] text-emerald-700">يمكن لأولياء الأمور إرسال رسائلهم في أي وقت من اليوم أو الأسبوع دون أي قيود زمنية.</p>
+</div>
+<span class="bg-emerald-600 text-white px-2.5 py-1 rounded-full text-[11px] font-bold">مفتوح 24/7</span>
+</div>
+
+<hr>
+
 <!-- تغيير صورة أيقونة منصة أولياء الأمور -->
 <div class="space-y-2.5 bg-pink-50/60 p-4 rounded-xl border border-pink-200">
 <label class="block font-bold text-pink-800 text-xs">🖼️ صورة أيقونة منصة أولياء الأمور</label>
@@ -231,7 +242,10 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
 <!-- الاستفسارات للإدارة -->
 <div class="bg-white p-5 rounded-xl shadow border border-blue-100 space-y-3">
+<div class="flex flex-wrap justify-between items-center gap-2">
 <h2 class="font-bold text-blue-700 text-sm">💬 استفسارات أولياء الأمور (الإدارة العامة)</h2>
+<span class="bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full text-[11px] font-bold">الإرسال مفتوح في أي وقت</span>
+</div>
 <div id="adminInquiriesContainer" class="space-y-3 text-xs"></div>
 </div>
 
@@ -242,7 +256,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
 <div class="bg-gradient-to-r from-teal-600 to-indigo-600 text-white p-5 rounded-2xl shadow flex flex-wrap justify-between items-center gap-3">
 <div>
-<p class="text-[11px] bg-white/20 inline-block px-2.5 py-0.5 rounded-full font-bold mb-1">🔗 مرتبط بالإدارة المدرسية</p>
+<p class="text-[11px] bg-white/20 inline-block px-2.5 py-0.5 rounded-full font-bold mb-1">🔗 مرتبط بالإدارة المدرسية • استقبال الرسائل مفتوح 24/7</p>
 <h2 class="text-base font-bold">🧭 بوابة المرشد التربوي - مدرسة الضياء</h2>
 <p class="text-xs text-teal-100 mt-0.5">إدارة التبليغات والتعاميم والرد التربوي والإداري على استفسارات أولياء الأمور</p>
 <p id="counselorConnectionStatus" class="text-[11px] mt-1.5">جارٍ الاتصال...</p>
@@ -317,7 +331,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-2">
 <div>
 <h3 class="font-bold text-indigo-800 text-sm">💬 استفسارات أولياء الأمور (المتابعة والرد الإداري والتربوي)</h3>
-<p class="text-[11px] text-gray-500">تشمل جميع الاستفسارات العامة واستفسارات المواد الدراسية</p>
+<p class="text-[11px] text-gray-500">تشمل جميع الاستفسارات العامة واستفسارات المواد الدراسية • مفتوحة للإرسال في أي وقت</p>
 </div>
 <span id="counselorInquiriesCountBadge" class="bg-indigo-50 text-indigo-800 border border-indigo-200 px-2.5 py-0.5 rounded-full text-[11px] font-bold">0 رسالة</span>
 </div>
@@ -482,6 +496,12 @@ const teacherPass='teacher2026';
 
 const DEFAULT_PARENT_ICON='https://cdn-icons-png.flaticon.com/512/3135/3135715.png';
 
+// إبقاء استقبال رسائل/استفسارات ولي الأمر مفتوحاً على مدار الساعة (24/7)
+const PARENT_MESSAGING_CONFIG={
+messagingOpen24_7:true,
+messagingScheduleMode:'open_24_7'
+};
+
 let principalName='د. أمل عبد الله';
 let supervisorName='الأستاذ أحمد علي';
 let parentPortalIcon=DEFAULT_PARENT_ICON;
@@ -550,7 +570,7 @@ new Promise((_, reject)=>setTimeout(()=>reject(new Error(label)), ms))
 ]);
 }
 
-function waitForFirebaseConnection(timeout=5000){
+function waitForFirebaseConnection(timeout=4000){
 return new Promise((resolve)=>{
 if(firebaseConnected){
 resolve(true);
@@ -577,11 +597,17 @@ ref.on('value',handler);
 });
 }
 
+async function ensureOpen24x7MessagingInCloud(){
+try{
+await db.ref(`${ROOT}/parentMessagingConfig`).update(PARENT_MESSAGING_CONFIG);
+}catch(_e){}
+}
+
 async function safeTransaction(path,updater){
-await waitForFirebaseConnection(5000);
+await waitForFirebaseConnection(4000);
 if(!dataLoaded){
 try{
-const snap=await withTimeout(db.ref(ROOT).once('value'), 8000, 'تعذر تحميل بيانات المدرسة.');
+const snap=await withTimeout(db.ref(ROOT).once('value'), 7000, 'تعذر تحميل بيانات المدرسة.');
 if(snap.exists()){
 loadSchoolData(snap.val());
 }
@@ -593,7 +619,7 @@ dataLoaded=true;
 
 const result=await withTimeout(
 db.ref(path).transaction(current=>updater(current), undefined, false),
-12000,
+10000,
 'تأخر رد قاعدة Firebase أثناء الحفظ.'
 );
 
@@ -619,7 +645,7 @@ message+=' التفاصيل: '+error.message;
 alert('⚠️ '+message);
 }
 
-function compressImageDataUrl(dataUrl, maxWidth=720, quality=0.62){
+function compressImageDataUrl(dataUrl, maxWidth=550, quality=0.48){
 return new Promise((resolve)=>{
 if(!dataUrl || typeof dataUrl!=='string' || !dataUrl.startsWith('data:image/')){
 resolve(dataUrl||'');
@@ -716,7 +742,7 @@ btn.textContent='جارٍ حفظ الأيقونة...';
 }
 
 try{
-await safeTransaction(ROOT+'/parentPortalIcon',()=>finalIcon);
+await withTimeout(db.ref(`${ROOT}/parentPortalIcon`).set(finalIcon), 9000, 'تأخر حفظ صورة الأيقونة.');
 parentPortalIcon=finalIcon;
 pendingParentIconData='';
 const fileInput=document.getElementById('parentIconFileInput');
@@ -735,7 +761,7 @@ btn.textContent='💾 حفظ صورة أيقونة المنصة';
 async function resetParentPortalIcon(){
 if(!confirm('هل تريدين استعادة الصورة الافتراضية لأيقونة منصة أولياء الأمور؟'))return;
 try{
-await safeTransaction(ROOT+'/parentPortalIcon',()=>DEFAULT_PARENT_ICON);
+await withTimeout(db.ref(`${ROOT}/parentPortalIcon`).set(DEFAULT_PARENT_ICON), 9000, 'تأخر استعادة الأيقونة.');
 parentPortalIcon=DEFAULT_PARENT_ICON;
 pendingParentIconData='';
 const urlInput=document.getElementById('parentIconUrlInput');
@@ -785,15 +811,43 @@ lessonsBadge.textContent=count;
 async function resetPortalVisitsCounter(){
 if(!confirm('هل تريدين تصفير عداد زيارات أولياء الأمور والبدء بالعد من الصفر؟')) return;
 try{
-await safeTransaction(ROOT+'/portalVisits',()=>({
+await withTimeout(db.ref(`${ROOT}/portalVisits`).set({
 total:0,
 todayDate:new Date().toISOString().slice(0,10),
 todayCount:0,
 lastVisit:'تم التصفير بواسطة الإدارة'
-}));
+}), 8000, 'تأخر تصفير عداد الزيارات.');
 alert('✓ تم تصفير عداد الزيارات بنجاح.');
 }catch(error){
 showError(error);
+}
+}
+
+function renderActiveRoleSections(){
+const role = userRole;
+if(role==='admin'){
+renderPortalVisitsStats();
+renderAdminSentBroadcasts();
+renderAdminInquiries();
+if(!document.getElementById('adminTeachersReportBody')?.classList.contains('hidden')){
+renderAdminTeachersReport();
+}
+}else if(role==='counselor'){
+renderCounselorBroadcasts();
+renderCounselorInquiries();
+}else if(role==='teacher'){
+renderTeacherActiveLessons();
+renderTeacherSentGuidances();
+}
+
+if(!document.getElementById('lessonsArchiveModal')?.classList.contains('hidden')){
+if(archiveCurrentSection){
+renderArchiveLessonsView(archiveCurrentGrade, archiveCurrentSection);
+}else if(archiveCurrentGrade){
+renderArchiveSectionsView(archiveCurrentGrade);
+}else{
+renderArchiveGradesView();
+}
 }
 }
 
@@ -811,6 +865,10 @@ if(data.principalName)principalName=data.principalName;
 if(data.supervisorName)supervisorName=data.supervisorName;
 if(data.parentPortalIcon)parentPortalIcon=data.parentPortalIcon;
 
+if(!data.parentMessagingConfig || data.parentMessagingConfig.messagingOpen24_7 !== true){
+ensureOpen24x7MessagingInCloud();
+}
+
 const pNameInput=document.getElementById('newPrincipalName');
 const sNameInput=document.getElementById('newSupervisorName');
 const iconUrlInput=document.getElementById('parentIconUrlInput');
@@ -823,24 +881,7 @@ iconUrlInput.value=parentPortalIcon;
 }
 }
 
-renderPortalVisitsStats();
-renderAdminSentBroadcasts();
-renderCounselorBroadcasts();
-renderAdminInquiries();
-renderCounselorInquiries();
-renderTeacherActiveLessons();
-renderTeacherSentGuidances();
-renderAdminTeachersReport();
-
-if(!document.getElementById('lessonsArchiveModal').classList.contains('hidden')){
-if(archiveCurrentSection){
-renderArchiveLessonsView(archiveCurrentGrade, archiveCurrentSection);
-}else if(archiveCurrentGrade){
-renderArchiveSectionsView(archiveCurrentGrade);
-}else{
-renderArchiveGradesView();
-}
-}
+renderActiveRoleSections();
 }
 
 function activateRoleView(role){
@@ -854,7 +895,9 @@ document.getElementById('adminDashboardView').classList.remove('hidden');
 renderPortalVisitsStats();
 renderAdminSentBroadcasts();
 renderAdminInquiries();
+if(!document.getElementById('adminTeachersReportBody')?.classList.contains('hidden')){
 renderAdminTeachersReport();
+}
 }else if(role==='counselor'){
 document.getElementById('counselorDashboardView').classList.remove('hidden');
 renderCounselorBroadcasts();
@@ -878,11 +921,16 @@ const connStatus=document.getElementById('connectionStatus');
 const counselorConn=document.getElementById('counselorConnectionStatus');
 if(connStatus)connStatus.textContent=statusMsg;
 if(counselorConn)counselorConn.textContent=statusMsg;
+if(firebaseConnected){
+ensureOpen24x7MessagingInCloud();
+}
 });
 
 db.ref(ROOT).once('value').then(snap=>{
 if(snap.exists()){
 loadSchoolData(snap.val());
+}else{
+ensureOpen24x7MessagingInCloud();
 }
 dataLoaded=true;
 }).catch(()=>{});
@@ -945,8 +993,8 @@ document.getElementById('adminUserInput').value='';
 
 async function forceRefreshData(){
 try{
-await waitForFirebaseConnection(5000);
-const snap=await withTimeout(db.ref(ROOT).once('value'), 10000, 'تأخر جلب البيانات من قاعدة Firebase.');
+await waitForFirebaseConnection(4000);
+const snap=await withTimeout(db.ref(ROOT).once('value'), 9000, 'تأخر جلب البيانات من قاعدة Firebase.');
 if(snap.exists()){
 loadSchoolData(snap.val());
 dataLoaded=true;
@@ -964,7 +1012,9 @@ if(!confirm('⚠️ تحذير خطير: هل أنت متأكد من رغبتك 
 if(!confirm('تأكيد نهائي: سيتم تفريغ جدول الحصص بالكامل. هل تريد المتابعة؟')) return;
 
 try{
-await safeTransaction(ROOT+'/schoolSchedule',()=>null);
+await withTimeout(db.ref(`${ROOT}/schoolSchedule`).remove(), 9000, 'تأخر حذف الدروس من قاعدة البيانات.');
+schoolSchedule={};
+renderActiveRoleSections();
 alert('✓ تم حذف جميع التحاضير والدروس لكل الصفوف والشعب بنجاح وتم تحديث بوابة أولياء الأمور.');
 }catch(error){
 showError(error);
@@ -973,8 +1023,8 @@ showError(error);
 
 async function restoreOldData(){
 try{
-await waitForFirebaseConnection(5000);
-const snap=await withTimeout(db.ref(ROOT).once('value'), 10000, 'تأخر جلب البيانات من قاعدة Firebase.');
+await waitForFirebaseConnection(4000);
+const snap=await withTimeout(db.ref(ROOT).once('value'), 9000, 'تأخر جلب البيانات من قاعدة Firebase.');
 if(!snap.exists()){
 alert('لا توجد بيانات في قاعدة البيانات حالياً.');
 return;
@@ -987,8 +1037,8 @@ alert('✓ تمت قراءة أحدث البيانات من السحابة دو�
 
 async function exportBackup(){
 try{
-await waitForFirebaseConnection(5000);
-const snap=await withTimeout(db.ref(ROOT).once('value'), 10000, 'تأخر جلب البيانات من قاعدة Firebase.');
+await waitForFirebaseConnection(4000);
+const snap=await withTimeout(db.ref(ROOT).once('value'), 9000, 'تأخر جلب البيانات من قاعدة Firebase.');
 if(!snap.exists()){
 alert('لا توجد بيانات لإنشاء نسخة احتياطية.');
 return;
@@ -1013,7 +1063,7 @@ const val=document.getElementById('newPrincipalName').value.trim();
 if(!val)return alert('أدخلي اسم المديرة.');
 
 try{
-await safeTransaction(ROOT+'/principalName',()=>val);
+await withTimeout(db.ref(`${ROOT}/principalName`).set(val), 8000, 'تأخر حفظ اسم المديرة.');
 principalName=val;
 alert('✓ تم حفظ اسم المديرة.');
 }catch(error){showError(error);}
@@ -1024,7 +1074,7 @@ const val=document.getElementById('newSupervisorName').value.trim();
 if(!val)return alert('أدخلي اسم المشرف.');
 
 try{
-await safeTransaction(ROOT+'/supervisorName',()=>val);
+await withTimeout(db.ref(`${ROOT}/supervisorName`).set(val), 8000, 'تأخر حفظ اسم المشرف.');
 supervisorName=val;
 alert('✓ تم حفظ اسم المشرف.');
 }catch(error){showError(error);}
@@ -1049,24 +1099,27 @@ btn.textContent='جارٍ الإرسال...';
 const phoneDate=new Date().toLocaleDateString('ar-IQ', {year:'numeric', month:'numeric', day:'numeric'});
 
 try{
-await safeTransaction(ROOT+'/schoolSchedule', current=>{
-const schedule=(current && typeof current==='object') ? {...current} : {};
-checkedSections.forEach(section=>{
-const classKey=grade+'_'+section;
-const classEntry=(schedule[classKey] && typeof schedule[classKey]==='object') ? {...schedule[classKey]} : {};
-classEntry[subject]={
+await waitForFirebaseConnection(4000);
+const updates={};
+const lessonPayload={
 text:content,
 image:'',
 images:[],
 date:phoneDate
 };
-schedule[classKey]=classEntry;
+
+checkedSections.forEach(section=>{
+const classKey=grade+'_'+section;
+updates[`${ROOT}/schoolSchedule/${classKey}/${subject}`]=lessonPayload;
+if(!schoolSchedule[classKey]) schoolSchedule[classKey]={};
+schoolSchedule[classKey][subject]=lessonPayload;
 });
-return schedule;
-});
+
+await withTimeout(db.ref().update(updates), 10000, 'تأخر حفظ الدرس في قاعدة Firebase.');
 
 document.getElementById('lessonContent').value='';
 document.querySelectorAll('input[name="lessonSection"]').forEach(cb=>cb.checked=false);
+renderActiveRoleSections();
 
 alert(`✓ تم إرسال وتحديث الدرس اليومي بنجاح للشعب (${checkedSections.join(', ')}) وتاريخ (${phoneDate}).`);
 }catch(error){
@@ -1108,32 +1161,35 @@ const files=(imageInput && imageInput.files) ? Array.from(imageInput.files) : []
 for(const file of files){
 try{
 const rawDataUrl=await readFileAsDataUrl(file);
-const compressed=await compressImageDataUrl(rawDataUrl, 720, 0.62);
+const compressed=await compressImageDataUrl(rawDataUrl, 550, 0.48);
 if(compressed) compressedImages.push(compressed);
 }catch(_imgErr){
 console.warn('تجاوز صورة تعذرت قراءتها');
 }
 }
 
-await safeTransaction(ROOT+'/schoolSchedule', current=>{
-const schedule=(current && typeof current==='object') ? {...current} : {};
-checkedSections.forEach(section=>{
-const classKey=grade+'_'+section;
-const classEntry=(schedule[classKey] && typeof schedule[classKey]==='object') ? {...schedule[classKey]} : {};
-classEntry[subject]={
+await waitForFirebaseConnection(4000);
+const updates={};
+const lessonPayload={
 text: content,
 image: compressedImages[0] || '',
 images: compressedImages,
 date: phoneDate
 };
-schedule[classKey]=classEntry;
+
+checkedSections.forEach(section=>{
+const classKey=grade+'_'+section;
+updates[`${ROOT}/schoolSchedule/${classKey}/${subject}`]=lessonPayload;
+if(!schoolSchedule[classKey]) schoolSchedule[classKey]={};
+schoolSchedule[classKey][subject]=lessonPayload;
 });
-return schedule;
-});
+
+await withTimeout(db.ref().update(updates), 10000, 'تأخر إرسال التحضير إلى قاعدة Firebase.');
 
 document.getElementById('teacherLessonContent').value='';
 if(imageInput) imageInput.value='';
 document.querySelectorAll('input[name="teacherSection"]').forEach(cb=>cb.checked=false);
+renderActiveRoleSections();
 
 const imgNote = compressedImages.length > 0 ? ` مع (${compressedImages.length}) صورة` : '';
 alert(`✓ تم تحديث وإرسال تحضير (${subject}) لـ (${grade} - الشعب: ${checkedSections.join(', ')})${imgNote} مباشرة إلى بوابة ولي الأمر.`);
@@ -1390,7 +1446,9 @@ if(!generalBroadcasts.length) return alert('لا توجد توجيهات أو ت
 if(!confirm('هل تريد حذف جميع التوجيهات والتعاميم المرسلة لأولياء الأمور؟')) return;
 try{
 cancelCounselorEditBroadcast();
-await safeTransaction(ROOT+'/generalBroadcasts', ()=>[]);
+await withTimeout(db.ref(`${ROOT}/generalBroadcasts`).remove(), 8000, 'تأخر حذف التوجيهات.');
+generalBroadcasts=[];
+renderActiveRoleSections();
 alert('✓ تم حذف جميع التوجيهات والتعاميم بنجاح.');
 }catch(error){
 showError(error);
@@ -1432,7 +1490,11 @@ if(body)body.classList.toggle('hidden');
 
 function toggleAdminReportSection(){
 const body=document.getElementById('adminTeachersReportBody');
-if(body)body.classList.toggle('hidden');
+if(!body) return;
+body.classList.toggle('hidden');
+if(!body.classList.contains('hidden')){
+renderAdminTeachersReport();
+}
 }
 
 function renderAdminTeachersReport(){
@@ -1542,20 +1604,18 @@ const subject=decodeURIComponent(encodedSubject);
 if(!confirm(`هل تريدين حذف الصور المرفقة لدرس (${subject}) لهذا الصف والشعبة؟`))return;
 
 try{
-await safeTransaction(ROOT+'/schoolSchedule', current=>{
-const schedule=(current && typeof current==='object') ? {...current} : {};
-if(schedule[classKey] && schedule[classKey][subject] && typeof schedule[classKey][subject]==='object'){
-schedule[classKey]={
-...schedule[classKey],
-[subject]:{
-...schedule[classKey][subject],
+await withTimeout(db.ref(`${ROOT}/schoolSchedule/${classKey}/${subject}`).update({
 image:'',
 images:[]
-}
+}), 8000, 'تأخر حذف الصور.');
+if(schoolSchedule[classKey] && schoolSchedule[classKey][subject]){
+schoolSchedule[classKey][subject]={
+...schoolSchedule[classKey][subject],
+image:'',
+images:[]
 };
 }
-return schedule;
-});
+renderActiveRoleSections();
 alert('✓ تم حذف الصور بنجاح وتحديث بوابة أولياء الأمور.');
 }catch(error){
 showError(error);
@@ -1569,15 +1629,11 @@ const subject=decodeURIComponent(encodedSubject);
 if(!confirm(`هل تريدين حقاً حذف تحضير مادة (${subject}) لهذا الصف والشعبة؟`))return;
 
 try{
-await safeTransaction(ROOT+'/schoolSchedule', current=>{
-const schedule=(current && typeof current==='object') ? {...current} : {};
-if(schedule[classKey] && typeof schedule[classKey]==='object'){
-const copy={...schedule[classKey]};
-delete copy[subject];
-schedule[classKey]=copy;
+await withTimeout(db.ref(`${ROOT}/schoolSchedule/${classKey}/${subject}`).remove(), 8000, 'تأخر حذف الدرس.');
+if(schoolSchedule[classKey] && typeof schoolSchedule[classKey]==='object'){
+delete schoolSchedule[classKey][subject];
 }
-return schedule;
-});
+renderActiveRoleSections();
 alert('✓ تم حذف التحضير بنجاح من النظام وبوابة أولياء الأمور.');
 }catch(error){
 showError(error);
