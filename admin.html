@@ -145,10 +145,10 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
 <hr>
 
-<div class="space-y-2">
-<label class="block font-semibold">اسم مشرف المنصة</label>
-<input id="newSupervisorName" class="w-full border rounded-lg p-2 bg-white">
-<button onclick="updateSupervisorName()" class="bg-pink-600 text-white px-4 py-2 rounded-lg cursor-pointer hover:bg-pink-700 transition">حفظ اسم المشرف</button>
+<div class="space-y-2 bg-teal-50/60 p-3.5 rounded-xl border border-teal-200">
+<label class="block font-bold text-teal-900">🧭 اسم المرشد التربوي (يظهر مباشرة في بوابة ولي الأمر والمعلم)</label>
+<input id="newSupervisorName" class="w-full border rounded-lg p-2 bg-white" placeholder="أدخل اسم المرشد التربوي...">
+<button id="saveSupervisorBtn" onclick="updateSupervisorName()" class="bg-teal-600 text-white px-4 py-2 rounded-lg font-bold cursor-pointer hover:bg-teal-700 transition">حفظ اسم المرشد التربوي</button>
 </div>
 
 <hr>
@@ -258,7 +258,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <div>
 <p class="text-[11px] bg-white/20 inline-block px-2.5 py-0.5 rounded-full font-bold mb-1">🔗 مرتبط بالإدارة المدرسية • استقبال الرسائل مفتوح 24/7</p>
 <h2 class="text-base font-bold">🧭 بوابة المرشد التربوي - مدرسة الضياء</h2>
-<p class="text-xs text-teal-100 mt-0.5">إدارة التبليغات والتعاميم والرد التربوي والإداري على استفسارات أولياء الأمور</p>
+<p id="counselorActiveNameBanner" class="text-xs text-teal-100 font-semibold mt-0.5">المرشد التربوي: الأستاذ أحمد علي</p>
+<p class="text-[11px] text-teal-100 mt-0.5">إدارة التبليغات والتعاميم والرد التربوي والإداري على استفسارات أولياء الأمور</p>
 <p id="counselorConnectionStatus" class="text-[11px] mt-1.5">جارٍ الاتصال...</p>
 </div>
 <div class="flex gap-2">
@@ -346,8 +347,11 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <div id="teacherDashboardView" class="hidden bg-white p-6 rounded-2xl shadow border border-pink-100 max-w-xl mx-auto space-y-6 w-full">
 
 <!-- إعداد وتنفيذ في أعلى بوابة المعلم -->
-<div class="bg-gradient-to-r from-pink-600 to-purple-600 text-white px-4 py-2 rounded-xl text-center shadow-xs">
+<div class="bg-gradient-to-r from-pink-600 to-purple-600 text-white px-4 py-2 rounded-xl text-center shadow-xs space-y-1">
 <p class="text-xs font-bold">✨ إعداد وتنفيذ: الست نور رحمن حسن</p>
+<p id="teacherCounselorBadge" class="text-[11px] bg-white/20 inline-block px-3 py-0.5 rounded-full font-semibold">
+🧭 المرشد التربوي: الأستاذ أحمد علي
+</p>
 </div>
 
 <div class="flex justify-between items-center border-b pb-3">
@@ -823,7 +827,19 @@ showError(error);
 }
 }
 
+function syncCounselorNameDisplay(){
+const banner=document.getElementById('counselorActiveNameBanner');
+if(banner){
+banner.textContent=`المرشد التربوي: ${supervisorName}`;
+}
+const teacherBadge=document.getElementById('teacherCounselorBadge');
+if(teacherBadge){
+teacherBadge.textContent=`🧭 المرشد التربوي: ${supervisorName}`;
+}
+}
+
 function renderActiveRoleSections(){
+syncCounselorNameDisplay();
 const role = userRole;
 if(role==='admin'){
 renderPortalVisitsStats();
@@ -862,7 +878,11 @@ portalVisits=(data.portalVisits&&typeof data.portalVisits==='object')
 ?data.portalVisits:{total:0, todayDate:'', todayCount:0, lastVisit:''};
 
 if(data.principalName)principalName=data.principalName;
-if(data.supervisorName)supervisorName=data.supervisorName;
+if(typeof data.supervisorName==='string' && data.supervisorName.trim()){
+supervisorName=data.supervisorName.trim();
+}else if(typeof data.counselorName==='string' && data.counselorName.trim()){
+supervisorName=data.counselorName.trim();
+}
 if(data.parentPortalIcon)parentPortalIcon=data.parentPortalIcon;
 
 if(!data.parentMessagingConfig || data.parentMessagingConfig.messagingOpen24_7 !== true){
@@ -872,8 +892,8 @@ ensureOpen24x7MessagingInCloud();
 const pNameInput=document.getElementById('newPrincipalName');
 const sNameInput=document.getElementById('newSupervisorName');
 const iconUrlInput=document.getElementById('parentIconUrlInput');
-if(pNameInput)pNameInput.value=principalName;
-if(sNameInput)sNameInput.value=supervisorName;
+if(pNameInput && document.activeElement !== pNameInput)pNameInput.value=principalName;
+if(sNameInput && document.activeElement !== sNameInput)sNameInput.value=supervisorName;
 if(!pendingParentIconData){
 updateParentIconPreview(parentPortalIcon||DEFAULT_PARENT_ICON);
 if(iconUrlInput && parentPortalIcon && !parentPortalIcon.startsWith('data:')){
@@ -889,9 +909,12 @@ document.getElementById('adminAuthView').classList.add('hidden');
 document.getElementById('adminDashboardView').classList.add('hidden');
 document.getElementById('counselorDashboardView').classList.add('hidden');
 document.getElementById('teacherDashboardView').classList.add('hidden');
+syncCounselorNameDisplay();
 
 if(role==='admin'){
 document.getElementById('adminDashboardView').classList.remove('hidden');
+const sNameInput=document.getElementById('newSupervisorName');
+if(sNameInput) sNameInput.value=supervisorName;
 renderPortalVisitsStats();
 renderAdminSentBroadcasts();
 renderAdminInquiries();
@@ -1071,13 +1094,30 @@ alert('✓ تم حفظ اسم المديرة.');
 
 async function updateSupervisorName(){
 const val=document.getElementById('newSupervisorName').value.trim();
-if(!val)return alert('أدخلي اسم المشرف.');
+if(!val)return alert('يرجى إدخال اسم المرشد التربوي أولاً.');
+
+const btn=document.getElementById('saveSupervisorBtn');
+if(btn){
+btn.disabled=true;
+btn.textContent='جارٍ الحفظ...';
+}
 
 try{
-await withTimeout(db.ref(`${ROOT}/supervisorName`).set(val), 8000, 'تأخر حفظ اسم المشرف.');
+await waitForFirebaseConnection(4000);
+await withTimeout(db.ref().update({
+[`${ROOT}/supervisorName`]: val,
+[`${ROOT}/counselorName`]: val
+}), 8000, 'تأخر حفظ اسم المرشد التربوي.');
 supervisorName=val;
-alert('✓ تم حفظ اسم المشرف.');
+syncCounselorNameDisplay();
+alert('✓ تم حفظ اسم المرشد التربوي وتحديثه في بوابة ولي الأمر والمعلم بنجاح.');
 }catch(error){showError(error);}
+finally{
+if(btn){
+btn.disabled=false;
+btn.textContent='حفظ اسم المرشد التربوي';
+}
+}
 }
 
 async function sendLessonToSchedule(){
@@ -1342,8 +1382,8 @@ btn.textContent='إرسال التعميم / التنبيه لأولياء ال�
 }
 
 function getBroadcastSourceLabel(source){
-if(source==='counselor') return '🧭 توجيه المرشد التربوي';
-if(source==='teacher') return '📣 توجيه معلم';
+if(source==='counselor') return `🧭 توجيه المرشد التربوي (${safeText(supervisorName)})`;
+if(source==='teacher') return '📣 توجيه المعلم';
 return '📢 تعميم إداري';
 }
 
@@ -1847,7 +1887,7 @@ div.className='p-3 bg-indigo-50/70 border border-indigo-200 rounded-xl space-y-2
 div.innerHTML=buildInquiryCardHTML(q, 'indigo');
 
 const replyInput=div.querySelector('[data-reply-input]');
-div.querySelector('[data-action="reply"]').onclick=()=>replyToInquiry(q.id, replyInput?.value||'', 'المرشد التربوي');
+div.querySelector('[data-action="reply"]').onclick=()=>replyToInquiry(q.id, replyInput?.value||'', `المرشد التربوي (${supervisorName})`);
 div.querySelector('[data-action="delete"]').onclick=()=>deleteInquiry(q.id);
 container.appendChild(div);
 });
