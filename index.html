@@ -55,6 +55,10 @@ button:disabled{opacity:.5;cursor:not-allowed}
 </p>
 <h1 class="text-lg font-bold">🌸 أهلاً بكم في بوابة مدرسة الضياء للبنات</h1>
 <p class="text-xs text-pink-100">نتمنى لطالباتنا العزيزات يوماً دراسياً مليئاً بالتفوق والنجاح والتميز</p>
+<p id="parentCounselorBadge" class="text-[11px] bg-white/20 text-white font-semibold inline-block px-3 py-0.5 rounded-full">
+🧭 المرشد التربوي: الأستاذ أحمد علي
+</p>
+<br>
 <p id="cloudSyncBadge" class="text-[11px] bg-white/20 inline-block px-3 py-0.5 rounded-full mt-1">جارٍ الاتصال بالسحابة...</p>
 </div>
 
@@ -90,7 +94,12 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
 <!-- التعاميم المدرسية الخاصة بهذا الصف والشعبة -->
 <div id="sectionBroadcastsBox" class="hidden bg-white p-4 rounded-2xl shadow-sm border border-indigo-100 space-y-2">
-<h3 class="font-bold text-indigo-800 text-xs border-b pb-1.5">📢 تعاميم وتوجيهات الإدارة</h3>
+<div class="flex flex-wrap justify-between items-center gap-1 border-b pb-1.5">
+<h3 class="font-bold text-indigo-800 text-xs">📢 تعاميم وتوجيهات الإدارة</h3>
+<span id="sectionCounselorName" class="text-[11px] text-teal-800 bg-teal-50 border border-teal-200 px-2 py-0.5 rounded-full font-semibold">
+🧭 المرشد التربوي: الأستاذ أحمد علي
+</span>
+</div>
 <div id="sectionBroadcastsList" class="space-y-2 text-xs"></div>
 </div>
 
@@ -184,6 +193,7 @@ const ROOT = 'school_data';
 
 const WEEKLY_MAX_INQUIRIES = 4;
 const DEFAULT_PARENT_ICON = 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png';
+const DEFAULT_COUNSELOR_NAME = 'الأستاذ أحمد علي';
 
 const gradesList = [
 { name: 'الأول الابتدائي', icon: '1️⃣', color: 'from-pink-50 to-pink-100 border-pink-300 text-pink-900' },
@@ -210,6 +220,25 @@ let selectedGrade = '';
 let selectedSection = '';
 let parentBusy = false;
 let deferredInstallPrompt = null;
+
+function getCounselorName(){
+const sup = globalSchoolData && typeof globalSchoolData.supervisorName === 'string'
+? globalSchoolData.supervisorName.trim()
+: '';
+if(sup) return sup;
+const cns = globalSchoolData && typeof globalSchoolData.counselorName === 'string'
+? globalSchoolData.counselorName.trim()
+: '';
+return cns || DEFAULT_COUNSELOR_NAME;
+}
+
+function applyCounselorNameUI(){
+const name = getCounselorName();
+const headerBadge = document.getElementById('parentCounselorBadge');
+const sectionBadge = document.getElementById('sectionCounselorName');
+if(headerBadge) headerBadge.textContent = `🧭 المرشد التربوي: ${name}`;
+if(sectionBadge) sectionBadge.textContent = `🧭 المرشد التربوي: ${name}`;
+}
 
 function applyParentPortalIcon(){
 const iconSrc = (globalSchoolData && typeof globalSchoolData.parentPortalIcon === 'string' && globalSchoolData.parentPortalIcon.trim())
@@ -412,6 +441,7 @@ console.error('Visit counter error:', err);
 function applyIncomingSchoolData(val){
 globalSchoolData = (val && typeof val === 'object') ? val : {};
 applyParentPortalIcon();
+applyCounselorNameUI();
 renderGradesIcons();
 if(selectedGrade && !selectedSection){
 renderSectionsIcons(selectedGrade);
@@ -422,6 +452,7 @@ renderLessonsForSection(selectedGrade, selectedSection);
 
 window.onload = function(){
 applyParentPortalIcon();
+applyCounselorNameUI();
 renderGradesIcons();
 updateInquiryQuotaUI();
 updateInstallBannerUI();
@@ -524,6 +555,7 @@ document.getElementById('lessonsDisplayView').classList.remove('hidden');
 document.getElementById('navigationBar').classList.remove('hidden');
 document.getElementById('currentBreadcrumb').textContent = `${gradeName} - شعبة (${sectionCode})`;
 
+applyCounselorNameUI();
 updateInquiryQuotaUI();
 renderLessonsForSection(gradeName, sectionCode);
 }
@@ -544,8 +576,16 @@ const modal = document.getElementById('imageLightboxModal');
 if(modal) modal.classList.add('hidden');
 }
 
+function getBroadcastBadgeText(source){
+const counselorName = getCounselorName();
+if(source === 'counselor') return `🧭 توجيه المرشد التربوي (${counselorName})`;
+if(source === 'teacher') return '📣 توجيه المعلم';
+return '📢 تعميم إداري';
+}
+
 function renderLessonsForSection(gradeName, sectionCode){
 document.getElementById('lessonsViewTitle').textContent = `📚 تحاضير ${gradeName} - الشعبة (${sectionCode})`;
+applyCounselorNameUI();
 
 const broadcastsBox = document.getElementById('sectionBroadcastsBox');
 const broadcastsList = document.getElementById('sectionBroadcastsList');
@@ -563,7 +603,7 @@ const div = document.createElement('div');
 div.className = 'bg-indigo-50 border border-indigo-200 p-3 rounded-xl';
 div.innerHTML = `
 <div class="flex justify-between items-center text-[10px] text-indigo-700 font-bold mb-1">
-<span>📢 تعميم إداري</span>
+<span>${safeText(getBroadcastBadgeText(b.source))}</span>
 <span>${safeText(b.date || '')}</span>
 </div>
 <p class="text-gray-800 whitespace-pre-wrap break-words leading-relaxed">${safeText(b.body || '')}</p>
