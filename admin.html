@@ -146,9 +146,12 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <hr>
 
 <div class="space-y-2 bg-teal-50/60 p-3.5 rounded-xl border border-teal-200">
-<label class="block font-bold text-teal-900">🧭 اسم المرشد التربوي (يظهر مباشرة في بوابة ولي الأمر والمعلم)</label>
+<div class="flex flex-wrap justify-between items-center gap-1">
+<label class="block font-bold text-teal-900">🧭 اسم المرشد التربوي (ثابت لحين التغيير • يظهر في بوابة ولي الأمر والمعلم)</label>
+<span id="supervisorSavedStatus" class="text-[10px] text-teal-800 bg-white border border-teal-200 px-2 py-0.5 rounded-full font-semibold">لم يُثبّت اسم بعد</span>
+</div>
 <input id="newSupervisorName" value="" class="w-full border rounded-lg p-2 bg-white" placeholder="أدخل اسم المرشد التربوي...">
-<button id="saveSupervisorBtn" onclick="updateSupervisorName()" class="bg-teal-600 text-white px-4 py-2 rounded-lg font-bold cursor-pointer hover:bg-teal-700 transition">حفظ اسم المرشد التربوي</button>
+<button id="saveSupervisorBtn" onclick="updateSupervisorName()" class="bg-teal-600 text-white px-4 py-2 rounded-lg font-bold cursor-pointer hover:bg-teal-700 transition">حفظ وتثبيت اسم المرشد التربوي</button>
 </div>
 
 <hr>
@@ -488,6 +491,7 @@ if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
 
 const db=firebase.database();
 const ROOT='school_data';
+const COUNSELOR_STORAGE_KEY='school_counselor_name';
 
 // بيانات الدخول للأدوار الثلاثة
 const adminUser='admin';
@@ -505,7 +509,7 @@ messagingScheduleMode:'open_24_7'
 };
 
 let principalName='د. أمل عبد الله';
-let supervisorName='';
+let supervisorName=(localStorage.getItem(COUNSELOR_STORAGE_KEY)||'').trim();
 let parentPortalIcon=DEFAULT_PARENT_ICON;
 let pendingParentIconData='';
 let editingBroadcastId='';
@@ -827,6 +831,17 @@ showError(error);
 
 function syncCounselorNameDisplay(){
 const cleanName=(supervisorName||'').trim();
+const statusBadge=document.getElementById('supervisorSavedStatus');
+if(statusBadge){
+if(cleanName){
+statusBadge.textContent=`📌 مثبّت: ${cleanName}`;
+statusBadge.className='text-[10px] text-teal-900 bg-emerald-50 border border-emerald-300 px-2 py-0.5 rounded-full font-bold';
+}else{
+statusBadge.textContent='لم يُثبّت اسم بعد';
+statusBadge.className='text-[10px] text-teal-800 bg-white border border-teal-200 px-2 py-0.5 rounded-full font-semibold';
+}
+}
+
 const banner=document.getElementById('counselorActiveNameBanner');
 if(banner){
 if(cleanName){
@@ -889,11 +904,28 @@ portalVisits=(data.portalVisits&&typeof data.portalVisits==='object')
 ?data.portalVisits:{total:0, todayDate:'', todayCount:0, lastVisit:''};
 
 if(data.principalName)principalName=data.principalName;
-if(typeof data.supervisorName==='string'){
-supervisorName=data.supervisorName.trim();
-}else if(typeof data.counselorName==='string'){
-supervisorName=data.counselorName.trim();
+
+let cloudCounselor='';
+if(typeof data.supervisorName==='string' && data.supervisorName.trim()){
+cloudCounselor=data.supervisorName.trim();
+}else if(typeof data.counselorName==='string' && data.counselorName.trim()){
+cloudCounselor=data.counselorName.trim();
 }
+
+if(cloudCounselor){
+supervisorName=cloudCounselor;
+localStorage.setItem(COUNSELOR_STORAGE_KEY, cloudCounselor);
+}else{
+const cachedCounselor=(localStorage.getItem(COUNSELOR_STORAGE_KEY)||'').trim();
+supervisorName=cachedCounselor;
+if(cachedCounselor){
+db.ref().update({
+[`${ROOT}/supervisorName`]: cachedCounselor,
+[`${ROOT}/counselorName`]: cachedCounselor
+}).catch(()=>{});
+}
+}
+
 if(data.parentPortalIcon)parentPortalIcon=data.parentPortalIcon;
 
 if(!data.parentMessagingConfig || data.parentMessagingConfig.messagingOpen24_7 !== true){
@@ -1113,22 +1145,29 @@ btn.textContent='جارٍ الحفظ...';
 }
 
 try{
+supervisorName=val;
+if(val){
+localStorage.setItem(COUNSELOR_STORAGE_KEY, val);
+}else{
+localStorage.removeItem(COUNSELOR_STORAGE_KEY);
+}
+syncCounselorNameDisplay();
+
 await waitForFirebaseConnection(4000);
 await withTimeout(db.ref().update({
 [`${ROOT}/supervisorName`]: val,
 [`${ROOT}/counselorName`]: val
 }), 8000, 'تأخر حفظ اسم المرشد التربوي.');
-supervisorName=val;
-syncCounselorNameDisplay();
+
 alert(val
-? '✓ تم حفظ اسم المرشد التربوي وتحديثه في بوابة ولي الأمر والمعلم بنجاح.'
+? '✓ تم حفظ وتثبيت اسم المرشد التربوي وسيبقى ثابتاً لحين تغييره.'
 : '✓ تم مسح وتحديث اسم المرشد التربوي بنجاح.'
 );
 }catch(error){showError(error);}
 finally{
 if(btn){
 btn.disabled=false;
-btn.textContent='حفظ اسم المرشد التربوي';
+btn.textContent='حفظ وتثبيت اسم المرشد التربوي';
 }
 }
 }
