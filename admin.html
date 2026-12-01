@@ -145,13 +145,20 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
 <hr>
 
-<div class="space-y-2 bg-teal-50/60 p-3.5 rounded-xl border border-teal-200">
-<div class="flex flex-wrap justify-between items-center gap-1">
-<label class="block font-bold text-teal-900">🧭 اسم المرشد التربوي (ثابت لحين التغيير • يظهر في بوابة ولي الأمر والمعلم)</label>
-<span id="supervisorSavedStatus" class="text-[10px] text-teal-800 bg-white border border-teal-200 px-2 py-0.5 rounded-full font-semibold">لم يُثبّت اسم بعد</span>
+<div class="space-y-2.5 bg-teal-50/70 p-4 rounded-xl border border-teal-200">
+<div class="flex flex-wrap justify-between items-center gap-2">
+<label class="block font-bold text-teal-900">🧭 اسم المرشد التربوي (يبقى ثابتاً لحين التغيير)</label>
+<span id="supervisorSavedStatus" class="text-[11px] text-teal-900 bg-white border border-teal-300 px-2.5 py-0.5 rounded-full font-bold">غير مثبّت</span>
 </div>
-<input id="newSupervisorName" value="" class="w-full border rounded-lg p-2 bg-white" placeholder="أدخل اسم المرشد التربوي...">
-<button id="saveSupervisorBtn" onclick="updateSupervisorName()" class="bg-teal-600 text-white px-4 py-2 rounded-lg font-bold cursor-pointer hover:bg-teal-700 transition">حفظ وتثبيت اسم المرشد التربوي</button>
+<div id="supervisorPinnedCard" class="bg-white border border-teal-200 rounded-lg px-3 py-2 text-xs text-teal-950 font-bold flex flex-wrap justify-between items-center gap-2">
+<span id="supervisorPinnedText">الاسم المثبّت حالياً: لا يوجد اسم مثبّت</span>
+<span id="supervisorSyncNote" class="text-[10px] font-semibold text-teal-700">جاهز للتثبيت أو التعديل</span>
+</div>
+<input id="newSupervisorName" value="" class="w-full border border-teal-300 rounded-lg p-2.5 bg-white font-semibold" placeholder="اكتب اسم المرشد التربوي هنا لتثبيته أو تغييره...">
+<div class="flex flex-wrap gap-2">
+<button id="saveSupervisorBtn" type="button" onclick="updateSupervisorName()" class="bg-teal-600 text-white px-4 py-2 rounded-lg font-bold cursor-pointer hover:bg-teal-700 transition">📌 حفظ وتثبيت الاسم</button>
+<button type="button" onclick="clearSupervisorName()" class="bg-gray-200 text-gray-800 px-3 py-2 rounded-lg font-semibold cursor-pointer hover:bg-gray-300 transition">مسح الاسم</button>
+</div>
 </div>
 
 <hr>
@@ -211,38 +218,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
 </div>
 </div>
 
-<!-- جدول الحصص والواجبات للإدارة -->
-<div class="bg-white p-5 rounded-xl shadow border border-pink-100 space-y-3 text-xs">
-<h2 class="font-bold text-pink-700 text-sm">📅 جدول الحصص والواجبات (إدارة)</h2>
-<label class="block">المادة</label>
-<select id="lessonSubject" class="w-full border rounded-lg p-2 bg-white">
-<option>القرآن الكريم</option>
-<option>اللغة العربية</option>
-<option>الرياضيات</option>
-<option>الاجتماعيات</option>
-<option>اللغة الإنجليزية</option>
-<option>الأخلاقية</option>
-<option>العلوم</option>
-</select>
-<label class="block">الصف</label>
-<select id="lessonGrade" class="w-full border rounded-lg p-2 bg-white">
-<option>الأول الابتدائي</option>
-<option>الثاني الابتدائي</option>
-<option>الثالث الابتدائي</option>
-<option>الرابع الابتدائي</option>
-<option>الخامس الابتدائي</option>
-<option>السادس الابتدائي</option>
-</select>
-<label class="block font-semibold">الشعب المستهدفة (يمكن اختيار أكثر من شعبة):</label>
-<div class="flex gap-4 p-2 border rounded-lg bg-pink-50">
-<label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="lessonSection" value="أ" class="w-4 h-4 text-pink-600"> الشعبة (أ)</label>
-<label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="lessonSection" value="ب" class="w-4 h-4 text-pink-600"> الشعبة (ب)</label>
-<label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="lessonSection" value="ج" class="w-4 h-4 text-pink-600"> الشعبة (ج)</label>
-</div>
-<textarea id="lessonContent" rows="3" class="w-full border rounded-lg p-2 bg-white" placeholder="تفاصيل الدرس أو الواجب الجديد"></textarea>
-<button id="adminLessonBtn" type="button" onclick="sendLessonToSchedule()" class="bg-pink-600 text-white px-4 py-2 rounded-lg cursor-pointer">إرسال وتحديث الدرس لبوابة أولياء الأمور 🚀</button>
-</div>
-
 <!-- الاستفسارات للإدارة -->
 <div class="bg-white p-5 rounded-xl shadow border border-blue-100 space-y-3">
 <div class="flex flex-wrap justify-between items-center gap-2">
@@ -254,7 +229,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
 </div>
 
-<!-- 🧭 واجهة المرشد التربوي المخصصة (مرتبطة بالإدارة) -->
+<!-- 🧭 واجهة المرشد التربوي المخصصة (مرتبطة بالإدارة وتشمل جدول الحصص والواجبات) -->
 <div id="counselorDashboardView" class="hidden space-y-5 w-full max-w-2xl mx-auto">
 
 <div class="bg-gradient-to-r from-teal-600 to-indigo-600 text-white p-5 rounded-2xl shadow flex flex-wrap justify-between items-center gap-3">
@@ -262,13 +237,54 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <p class="text-[11px] bg-white/20 inline-block px-2.5 py-0.5 rounded-full font-bold mb-1">🔗 مرتبط بالإدارة المدرسية • استقبال الرسائل مفتوح 24/7</p>
 <h2 class="text-base font-bold">🧭 بوابة المرشد التربوي - مدرسة الضياء</h2>
 <p id="counselorActiveNameBanner" class="hidden text-xs text-teal-100 font-semibold mt-0.5"></p>
-<p class="text-[11px] text-teal-100 mt-0.5">إدارة التبليغات والتعاميم والرد التربوي والإداري على استفسارات أولياء الأمور</p>
+<p class="text-[11px] text-teal-100 mt-0.5">إدارة جدول الحصص والواجبات، التعاميم، والرد التربوي والإداري على استفسارات أولياء الأمور</p>
 <p id="counselorConnectionStatus" class="text-[11px] mt-1.5">جارٍ الاتصال...</p>
 </div>
 <div class="flex gap-2">
 <button onclick="forceRefreshData()" class="bg-white/20 hover:bg-white/30 text-white px-3 py-1.5 rounded-lg text-xs cursor-pointer font-semibold">🔄 تحديث</button>
 <button onclick="logoutAdmin()" class="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-lg text-xs cursor-pointer font-semibold">خروج 🚪</button>
 </div>
+</div>
+
+<!-- قسم جدول الحصص والواجبات الخاص بالمرشد التربوي -->
+<div class="bg-white p-5 rounded-2xl shadow border border-teal-100 space-y-3 text-xs">
+<h3 class="font-bold text-teal-800 text-sm border-b pb-2">📅 جدول الحصص والواجبات (المرشد التربوي)</h3>
+<div>
+<label class="block font-semibold mb-1">المادة</label>
+<select id="lessonSubject" class="w-full border rounded-lg p-2 bg-white">
+<option>القرآن الكريم</option>
+<option>اللغة العربية</option>
+<option>الرياضيات</option>
+<option>الاجتماعيات</option>
+<option>اللغة الإنجليزية</option>
+<option>الأخلاقية</option>
+<option>العلوم</option>
+</select>
+</div>
+<div>
+<label class="block font-semibold mb-1">الصف</label>
+<select id="lessonGrade" class="w-full border rounded-lg p-2 bg-white">
+<option>الأول الابتدائي</option>
+<option>الثاني الابتدائي</option>
+<option>الثالث الابتدائي</option>
+<option>الرابع الابتدائي</option>
+<option>الخامس الابتدائي</option>
+<option>السادس الابتدائي</option>
+</select>
+</div>
+<div>
+<label class="block font-semibold mb-1">الشعب المستهدفة (يمكن اختيار أكثر من شعبة):</label>
+<div class="flex gap-4 p-2 border rounded-lg bg-teal-50/60">
+<label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="lessonSection" value="أ" class="w-4 h-4 text-teal-600"> الشعبة (أ)</label>
+<label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="lessonSection" value="ب" class="w-4 h-4 text-teal-600"> الشعبة (ب)</label>
+<label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="lessonSection" value="ج" class="w-4 h-4 text-teal-600"> الشعبة (ج)</label>
+</div>
+</div>
+<div>
+<label class="block font-semibold mb-1">تفاصيل الحصة أو الواجب الجديد:</label>
+<textarea id="lessonContent" rows="3" class="w-full border rounded-lg p-2 bg-white" placeholder="تفاصيل الدرس أو الواجب الجديد"></textarea>
+</div>
+<button id="counselorLessonBtn" type="button" onclick="sendLessonToSchedule()" class="w-full bg-teal-600 text-white py-2.5 px-4 rounded-xl font-bold cursor-pointer hover:bg-teal-700 transition">إرسال وتحديث جدول الحصص والواجبات لبوابة أولياء الأمور 🚀</button>
 </div>
 
 <!-- قسم إرسال وتعديل وحذف التعاميم والتنبيهات للمرشد التربوي -->
@@ -492,8 +508,8 @@ if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
 const ROOT='school_data';
 const COUNSELOR_STORAGE_KEY='school_counselor_name';
+const COUNSELOR_CLEARED_KEY='school_counselor_explicitly_cleared';
 
-// بيانات الدخول للأدوار الثلاثة
 const adminUser='admin';
 const adminPass='noor1992';
 const counselorUser='counselor';
@@ -502,14 +518,15 @@ const teacherPass='teacher2026';
 
 const DEFAULT_PARENT_ICON='https://cdn-icons-png.flaticon.com/512/3135/3135715.png';
 
-// إبقاء استقبال رسائل/استفسارات ولي الأمر مفتوحاً على مدار الساعة (24/7)
 const PARENT_MESSAGING_CONFIG={
 messagingOpen24_7:true,
 messagingScheduleMode:'open_24_7'
 };
 
 let principalName='د. أمل عبد الله';
-let supervisorName=(localStorage.getItem(COUNSELOR_STORAGE_KEY)||'').trim();
+let supervisorName=(localStorage.getItem(COUNSELOR_CLEARED_KEY)==='true')
+? ''
+: (localStorage.getItem(COUNSELOR_STORAGE_KEY)||'').trim();
 let parentPortalIcon=DEFAULT_PARENT_ICON;
 let pendingParentIconData='';
 let editingBroadcastId='';
@@ -829,17 +846,30 @@ showError(error);
 }
 }
 
-function syncCounselorNameDisplay(){
+function syncCounselorNameDisplay(syncStateText=''){
 const cleanName=(supervisorName||'').trim();
 const statusBadge=document.getElementById('supervisorSavedStatus');
+const pinnedText=document.getElementById('supervisorPinnedText');
+const syncNote=document.getElementById('supervisorSyncNote');
+
 if(statusBadge){
 if(cleanName){
 statusBadge.textContent=`📌 مثبّت: ${cleanName}`;
-statusBadge.className='text-[10px] text-teal-900 bg-emerald-50 border border-emerald-300 px-2 py-0.5 rounded-full font-bold';
+statusBadge.className='text-[11px] text-emerald-900 bg-emerald-100 border border-emerald-300 px-2.5 py-0.5 rounded-full font-bold';
 }else{
-statusBadge.textContent='لم يُثبّت اسم بعد';
-statusBadge.className='text-[10px] text-teal-800 bg-white border border-teal-200 px-2 py-0.5 rounded-full font-semibold';
+statusBadge.textContent='غير مثبّت';
+statusBadge.className='text-[11px] text-teal-800 bg-white border border-teal-200 px-2.5 py-0.5 rounded-full font-semibold';
 }
+}
+
+if(pinnedText){
+pinnedText.textContent=cleanName
+? `الاسم المثبّت حالياً: ${cleanName}`
+: 'الاسم المثبّت حالياً: لا يوجد اسم مثبّت';
+}
+
+if(syncNote){
+syncNote.textContent=syncStateText || (cleanName ? 'ثابت لحين التغيير' : 'أدخل اسماً واضغط حفظ وتثبيت');
 }
 
 const banner=document.getElementById('counselorActiveNameBanner');
@@ -905,6 +935,7 @@ portalVisits=(data.portalVisits&&typeof data.portalVisits==='object')
 
 if(data.principalName)principalName=data.principalName;
 
+const explicitlyCleared = localStorage.getItem(COUNSELOR_CLEARED_KEY) === 'true';
 let cloudCounselor='';
 if(typeof data.supervisorName==='string' && data.supervisorName.trim()){
 cloudCounselor=data.supervisorName.trim();
@@ -915,6 +946,9 @@ cloudCounselor=data.counselorName.trim();
 if(cloudCounselor){
 supervisorName=cloudCounselor;
 localStorage.setItem(COUNSELOR_STORAGE_KEY, cloudCounselor);
+localStorage.removeItem(COUNSELOR_CLEARED_KEY);
+}else if(explicitlyCleared){
+supervisorName='';
 }else{
 const cachedCounselor=(localStorage.getItem(COUNSELOR_STORAGE_KEY)||'').trim();
 supervisorName=cachedCounselor;
@@ -1136,39 +1170,60 @@ alert('✓ تم حفظ اسم المديرة.');
 }
 
 async function updateSupervisorName(){
-const val=document.getElementById('newSupervisorName').value.trim();
+const inputEl=document.getElementById('newSupervisorName');
+const val=(inputEl?.value||'').trim();
+if(!val){
+return alert('يرجى إدخال اسم المرشد التربوي لتثبيته.');
+}
 
 const btn=document.getElementById('saveSupervisorBtn');
 if(btn){
 btn.disabled=true;
-btn.textContent='جارٍ الحفظ...';
+btn.textContent='جارٍ التثبيت...';
 }
+
+supervisorName=val;
+localStorage.setItem(COUNSELOR_STORAGE_KEY, val);
+localStorage.removeItem(COUNSELOR_CLEARED_KEY);
+syncCounselorNameDisplay('تم التثبيت محلياً • جاري المزامنة...');
 
 try{
-supervisorName=val;
-if(val){
-localStorage.setItem(COUNSELOR_STORAGE_KEY, val);
-}else{
-localStorage.removeItem(COUNSELOR_STORAGE_KEY);
-}
-syncCounselorNameDisplay();
-
 await waitForFirebaseConnection(4000);
 await withTimeout(db.ref().update({
 [`${ROOT}/supervisorName`]: val,
 [`${ROOT}/counselorName`]: val
-}), 8000, 'تأخر حفظ اسم المرشد التربوي.');
-
-alert(val
-? '✓ تم حفظ وتثبيت اسم المرشد التربوي وسيبقى ثابتاً لحين تغييره.'
-: '✓ تم مسح وتحديث اسم المرشد التربوي بنجاح.'
-);
-}catch(error){showError(error);}
-finally{
+}), 8000, 'تأخر حفظ اسم المرشد التربوي في السحابة.');
+syncCounselorNameDisplay('مثبّت في الجهاز والسحابة');
+alert(`✓ تم تثبيت اسم المرشد التربوي (${val}) وسيبقى ثابتاً لحين تغييره.`);
+}catch(error){
+syncCounselorNameDisplay('مثبّت في الجهاز • تحقق من السحابة');
+showError(error);
+}finally{
 if(btn){
 btn.disabled=false;
-btn.textContent='حفظ وتثبيت اسم المرشد التربوي';
+btn.textContent='📌 حفظ وتثبيت الاسم';
 }
+}
+}
+
+async function clearSupervisorName(){
+if(!confirm('هل تريد مسح اسم المرشد التربوي المثبّت حالياً؟'))return;
+supervisorName='';
+localStorage.removeItem(COUNSELOR_STORAGE_KEY);
+localStorage.setItem(COUNSELOR_CLEARED_KEY, 'true');
+const inputEl=document.getElementById('newSupervisorName');
+if(inputEl) inputEl.value='';
+syncCounselorNameDisplay('تم المسح');
+
+try{
+await waitForFirebaseConnection(4000);
+await withTimeout(db.ref().update({
+[`${ROOT}/supervisorName`]: '',
+[`${ROOT}/counselorName`]: ''
+}), 8000, 'تأخر مسح اسم المرشد التربوي من السحابة.');
+alert('✓ تم مسح اسم المرشد التربوي بنجاح.');
+}catch(error){
+showError(error);
 }
 }
 
@@ -1178,11 +1233,11 @@ const grade=document.getElementById('lessonGrade').value;
 const content=document.getElementById('lessonContent').value.trim();
 const checkedSections=Array.from(document.querySelectorAll('input[name="lessonSection"]:checked')).map(cb=>cb.value);
 
-if(!content)return alert('اكتبي تفاصيل الدرس.');
+if(!content)return alert('اكتب تفاصيل الحصة أو الواجب.');
 if(checkedSections.length===0)return alert('يرجى اختيار شعبة واحدة على الأقل.');
 
-const btn=document.getElementById('adminLessonBtn');
-const originalText='إرسال وتحديث الدرس لبوابة أولياء الأمور 🚀';
+const btn=document.getElementById('counselorLessonBtn');
+const originalText='إرسال وتحديث جدول الحصص والواجبات لبوابة أولياء الأمور 🚀';
 if(btn){
 btn.disabled=true;
 btn.textContent='جارٍ الإرسال...';
@@ -1207,13 +1262,13 @@ if(!schoolSchedule[classKey]) schoolSchedule[classKey]={};
 schoolSchedule[classKey][subject]=lessonPayload;
 });
 
-await withTimeout(db.ref().update(updates), 10000, 'تأخر حفظ الدرس في قاعدة Firebase.');
+await withTimeout(db.ref().update(updates), 10000, 'تأخر حفظ جدول الحصص في قاعدة Firebase.');
 
 document.getElementById('lessonContent').value='';
 document.querySelectorAll('input[name="lessonSection"]').forEach(cb=>cb.checked=false);
 renderActiveRoleSections();
 
-alert(`✓ تم إرسال وتحديث الدرس اليومي بنجاح للشعب (${checkedSections.join(', ')}) وتاريخ (${phoneDate}).`);
+alert(`✓ تم إرسال وتحديث جدول الحصص والواجبات بنجاح للشعب (${checkedSections.join(', ')}) وتاريخ (${phoneDate}).`);
 }catch(error){
 showError(error);
 }finally{
